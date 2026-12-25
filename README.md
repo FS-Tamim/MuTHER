@@ -26,11 +26,17 @@ MuTHER scores higher than every single model on both tasks (paired bootstrap, on
 
 ## Dataset
 
-`data/HoTexD.csv` has 10,535 texts with the columns `id, text, H, O, HS, T, D, S`. The texts contain offensive language. The file is not in the repository yet: names of people are being replaced first.
+`data/HoTexD_split.csv` has 10,535 texts with the columns `id, text, H, O, HS, T, D, S, split, n_fg`. The column `split` is the 80/10/10 split and `n_fg` is the number of fine-grained labels. `data/HoTexD_folds_seed42.csv` and `data/HoTexD_folds_seed43.csv` give the training, validation and test part of every text in the five folds. The texts contain offensive language.
 
 | Class | H | NH | O | HS | T | D | S |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Texts | 7,500 | 3,035 | 3,530 | 2,550 | 1,445 | 2,355 | 2,166 |
+
+### Hidden names
+
+Names of people are replaced by `[NAME]`, 2,883 times in 2,156 texts. They were found with word lists and a name recognition model ([mbert-bengali-ner](https://huggingface.co/sagorsarker/mbert-bengali-ner)), so a few may remain. Case endings are kept.
+
+The results above come from the original texts. The split and the folds were made from them too. Training on this file gives slightly different scores: the best classical models reach 0.9099 instead of 0.9173 (CG) and 0.5417 instead of 0.5419 (FG). The change is below 0.01 for 22 of the 26 classical models and largest for k-nearest neighbours with unigrams (CG), from 0.8822 to 0.7780. The neural models and the transformers were not trained again on this file.
 
 ### Texts shared with earlier datasets
 
@@ -67,14 +73,13 @@ src/
 
 ## Reproducing the results
 
-Prepare the data:
+Install the packages:
 
 ```bash
 pip install -r requirements.txt
-python src/prepare_split.py data/HoTexD.csv
-python src/prepare_folds.py --seed 42
-python src/prepare_folds.py --seed 43
 ```
+
+The data files are ready to use. `prepare_split.py` and `prepare_folds.py` made the split and the folds from the original texts. They should not be run again on this file, because the parts would change.
 
 Train the transformers (this needs a GPU) and the baselines on the five folds:
 

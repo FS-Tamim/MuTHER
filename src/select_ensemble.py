@@ -43,6 +43,7 @@ def main():
     parser.add_argument("--root", type=Path, default=OUTPUTS / "tuned" / "cross_validation_seed42")
     parser.add_argument("--out", type=Path, default=OUTPUTS / "tuned" / "tables")
     args = parser.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
 
     systems = [names for size in range(1, len(CANDIDATES) + 1) for names in combinations(CANDIDATES, size)]
     validation = [fold["val"] for fold in read_folds(args.data, args.root, CANDIDATES)]
